@@ -1,0 +1,32 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+venv/
+.venv/
+env/
+.env/
+
+# Weights & Models
+*.pt
+*.onnx
+*.engine
+models/
+
+# Dataset and Training
+dataset/
+runs/
+
+# Outputs
+logs/
+recordings/
+snapshots/
+*_detected.jpg
+
+# Ultralytics
+yolov8n.pt
+yolov8s-worldv2.pt
+yolov8m-worldv2.pt
+yolov8l-worldv2.pt

@@ -1,0 +1,35 @@
+# ============================================================
+# Fish Detection System — Requirements
+# Python 3.9+  |  Compatible: Windows / macOS / Linux
+# ============================================================
+
+# ----- Core ML / Vision -----
+ultralytics>=8.3.0           # YOLOv8 framework (must match pretrained weight format)
+torch>=2.1.0                  # PyTorch (CPU build; CUDA variant installed via setup.py)
+torchvision>=0.16.0
+torchaudio>=2.1.0
+
+# ----- Computer Vision -----
+opencv-python>=4.9.0.80       # Camera capture & frame rendering
+opencv-contrib-python>=4.9.0.80  # Extra modules (e.g. tracker)
+Pillow==10.3.0                # Image I/O
+
+# ----- Dataset Management -----
+roboflow==1.1.36              # Roboflow dataset API client
+
+# ----- Numerical / Utility -----
+numpy==1.26.4
+PyYAML==6.0.1                 # Config file parsing
+tqdm==4.66.4                  # Progress bars
+
+# ----- Logging / CLI -----
+colorlog==6.8.2               # Colourised logging output
+click==8.1.7                  # CLI argument parsing (detect_image.py)
+
+# ----- Plotting (training curves) -----
+matplotlib==3.8.4
+seaborn==0.13.2
+
+# ----- System / Misc -----
+psutil==5.9.8                 # RAM / CPU stats
+py-cpuinfo==9.0.0             # CPU info for setup summary

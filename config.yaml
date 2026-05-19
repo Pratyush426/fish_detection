@@ -1,0 +1,107 @@
+# ============================================================
+# Fish Detection System — Central Configuration
+# ============================================================
+# All scripts read this file via load_config() in utils.py.
+# Paths are relative to the project root unless prefixed with /
+
+# ----- Model -----
+model:
+  path: models/fish_detector_best.pt   # Trained weights (written by train.py)
+  fallback: yolov8n.pt                 # Used if trained model not found
+  task: detect
+
+# ----- Inference -----
+inference:
+  confidence_threshold: 0.35   # Minimum confidence to count as a detection
+  iou_threshold: 0.45          # Non-max suppression IoU threshold
+  max_detections: 100          # Hard cap per frame
+  device: ""                   # "" = auto (CUDA if available, else CPU)
+  half_precision: false        # FP16 inference — only effective on CUDA GPUs
+
+# ----- Camera -----
+camera:
+  index: 0                     # Default webcam index (override with --camera CLI flag)
+  width: 1280
+  height: 720
+  fps: 30                      # Requested capture FPS (hardware may cap this)
+  # For RTSP/IP cameras use: "rtsp://user:pass@192.168.1.100/stream"
+  # source: "rtsp://..."
+
+# ----- Detection thresholds for colour-coding -----
+display:
+  high_conf_threshold: 0.70    # Green boxes above this
+  low_conf_threshold: 0.40     # Red boxes below this  |  Yellow in between
+  box_thickness: 2
+  font_scale: 0.55
+  show_labels: true
+  show_confidence: true
+  show_fps: true
+  show_count: true
+  show_timestamp: true
+  # Colours in BGR
+  colors:
+    high: [0, 220, 0]          # Green
+    medium: [0, 200, 255]      # Yellow-orange
+    low: [0, 0, 230]           # Red
+
+# ----- Performance -----
+performance:
+  # Skip every N-th frame when inference is slower than target FPS.
+  # 1 = process every frame, 2 = process every other frame, etc.
+  frame_skip: 2       # Skip every other frame — keeps laptop responsive on CPU
+  # Run inference in a background thread (recommended for smooth display)
+  threaded_inference: true
+  inference_queue_size: 2      # Max frames queued for inference thread
+
+# ----- Recording -----
+recording:
+  output_dir: recordings       # Directory for saved .mp4 clips
+  codec: mp4v                  # FourCC codec string (mp4v, avc1, XVID)
+  fps: 20                      # Recording FPS (may differ from live capture FPS)
+  snapshot_dir: snapshots      # Directory for 's' key snapshots
+  snapshot_format: jpg         # jpg or png
+  snapshot_quality: 95         # JPEG quality (1-100); ignored for png
+
+# ----- Training -----
+training:
+  data_yaml: dataset/data.yaml # Written by download_dataset.py
+  pretrained_weights: yolov8n.pt
+  epochs: 20          # Reduced for CPU-only laptops (80 = full quality but 6-10hrs)
+  imgsz: 416          # Reduced from 640 — faster on CPU, still good accuracy
+  # batch: -1 means auto-detect based on available VRAM/RAM
+  batch: 8            # Fixed small batch for CPU (avoids RAM spikes)
+  optimizer: AdamW
+  lr0: 0.001
+  lrf: 0.01
+  momentum: 0.937
+  weight_decay: 0.0005
+  warmup_epochs: 3
+  # Augmentation — tuned for top-down aquarium perspective
+  augmentation:
+    mosaic: 1.0          # Mosaic helps with partial occlusions
+    flipud: 0.5          # Fish can face any direction from above
+    fliplr: 0.5
+    degrees: 180.0       # Full rotation — top-down view has no fixed "up"
+    translate: 0.1
+    scale: 0.5
+    shear: 2.0
+    perspective: 0.0002  # Slight perspective warp simulates camera tilt
+    hsv_h: 0.015         # Water tint & aquarium lighting hue variation
+    hsv_s: 0.7           # Saturation variation (murky vs clear water)
+    hsv_v: 0.4           # Brightness variation (caustic light patterns)
+    blur_p: 0.1          # Simulates motion blur from fast-moving fish
+  patience: 20           # Early stopping patience
+  save_period: 10        # Save checkpoint every N epochs
+  project: runs/train
+  name: fish_detector
+  exist_ok: true
+  plots: true
+  verbose: true
+
+# ----- Dataset -----
+dataset:
+  workspace: bangkit-360xb
+  project: detection-fish-6asg4
+  version: 1
+  format: yolov8
+  location: dataset
