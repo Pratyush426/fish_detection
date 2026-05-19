@@ -45,6 +45,7 @@ fish detection/
 ├── requirements.txt       ← Pinned Python dependencies
 │
 ├── setup.py               ← One-time environment setup (run this first)
+├── pretrained_setup.py    ← Downloads YOLO-World for zero-shot detection
 ├── download_dataset.py    ← Downloads dataset from Roboflow
 ├── train.py               ← YOLOv8 training script
 ├── detect_live.py         ← Real-time webcam/IP camera detection
@@ -181,6 +182,21 @@ The best weights are automatically copied to `models/fish_detector_best.pt`.
 ---
 
 ## Usage
+
+### Zero-Shot Detection (No Training)
+
+Use YOLO-World to detect fish using text prompts, without any dataset or training.
+
+```bash
+# 1. Download the YOLO-World weights (~100 MB)
+python pretrained_setup.py
+
+# 2. Detect on an image using the --world flag
+python detect_image.py my_fish.jpg --world --classes fish --conf 0.15
+
+# 3. Detect on live camera
+python detect_live.py --world --classes "fish,goldfish"
+```
 
 ### Live Camera Detection
 
