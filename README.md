@@ -112,140 +112,69 @@ The script will:
 - Create all required directories
 - Print a full environment summary
 
-### 4 — Get Your Roboflow API Key
+### 4 — Download YOLO-World Weights (Zero-Shot)
 
-1. Go to [https://roboflow.com](https://roboflow.com) and create a free account  
-2. Navigate to **Account Settings → API Keys**  
-3. Copy your Personal API Key
+This system uses **YOLO-World**, an open-vocabulary model that can detect objects based on text prompts (zero-shot) without requiring any dataset or training.
 
-### 5 — Download the Dataset
+Run this script to download the required weights (~100 MB, one-time):
 
 ```bash
-python download_dataset.py --api-key YOUR_ROBOFLOW_API_KEY
+python pretrained_setup.py
 ```
 
-Or set the environment variable once (avoids typing key each time):
-
-```bash
-# Windows (PowerShell)
-$env:ROBOFLOW_API_KEY = "YOUR_KEY"
-python download_dataset.py
-
-# Windows (CMD)
-set ROBOFLOW_API_KEY=YOUR_KEY
-python download_dataset.py
-
-# macOS / Linux
-export ROBOFLOW_API_KEY="YOUR_KEY"
-python download_dataset.py
-```
-
-After download you'll see a summary like:
-
-```
-──────────────────────────────────────────────────────
-  DATASET SUMMARY
-──────────────────────────────────────────────────────
-  Classes (1):
-    [ 0] fish
-
-  Image counts:
-    train   :   487 images
-    valid   :    70 images
-    test    :    35 images
-    TOTAL   :   592 images
-──────────────────────────────────────────────────────
-```
-
-### 6 — Train the Model
-
-```bash
-python train.py
-```
-
-Training takes approximately:
-- **CPU only** : 4–8 hours (80 epochs, 640px)
-- **GPU (RTX 3060)** : 20–40 minutes
-
-Custom options:
-
-```bash
-python train.py --epochs 40               # Fewer epochs for a quick test
-python train.py --imgsz 416               # Smaller image → faster, less accurate
-python train.py --device cpu              # Force CPU
-python train.py --batch 8                 # Manual batch size (override auto)
-python train.py --resume                  # Resume an interrupted training run
-```
-
-The best weights are automatically copied to `models/fish_detector_best.pt`.
+You are now ready to detect fish!
 
 ---
 
 ## Usage
 
-### Zero-Shot Detection (No Training)
+### 1. Live Camera Detection
 
-Use YOLO-World to detect fish using text prompts, without any dataset or training.
-
-```bash
-# 1. Download the YOLO-World weights (~100 MB)
-python pretrained_setup.py
-
-# 2. Detect on an image using the --world flag
-python detect_image.py my_fish.jpg --world --classes fish --conf 0.15
-
-# 3. Detect on live camera
-python detect_live.py --world --classes "fish,goldfish"
-```
-
-### Live Camera Detection
+Use the `--world` flag to enable zero-shot detection, and `--classes` to specify what to look for (comma-separated).
 
 ```bash
-# Default webcam (index 0)
-python detect_live.py
+# Default webcam (index 0) detecting "fish"
+python detect_live.py --world --classes fish
+
+# Detect specific types of fish
+python detect_live.py --world --classes "goldfish,guppy,tropical fish"
 
 # Camera at a specific index
-python detect_live.py --camera 2
+python detect_live.py --camera 2 --world --classes fish
 
 # IP / RTSP camera
-python detect_live.py --source "rtsp://admin:password@192.168.1.100/stream"
+python detect_live.py --source "rtsp://admin:password@192.168.1.100/stream" --world --classes fish
 
 # Lower confidence threshold (catch more, accept more false positives)
-python detect_live.py --conf 0.30
+python detect_live.py --world --classes fish --conf 0.15
 
 # Force CPU inference
-python detect_live.py --device cpu
+python detect_live.py --world --classes fish --device cpu
 
 # Enable frame skipping for slow hardware (process every 2nd frame)
-python detect_live.py --skip 2
-
-# Single-threaded mode (useful for debugging)
-python detect_live.py --no-thread
+python detect_live.py --world --classes fish --skip 2
 ```
 
-### Single Image Detection
+### 2. Single Image Detection
 
 ```bash
 # Basic usage
-python detect_image.py path/to/fish_photo.jpg
+python detect_image.py my_fish.jpg --world --classes fish
 
 # Multiple images
-python detect_image.py img1.jpg img2.jpg img3.png
+python detect_image.py img1.jpg img2.jpg img3.png --world --classes fish
+
+# Custom confidence (YOLO-World often works best around 0.10 - 0.20)
+python detect_image.py my_fish.jpg --world --classes fish --conf 0.10
 
 # Don't open display window (useful in headless/server mode)
-python detect_image.py fish.jpg --no-display
-
-# Custom confidence
-python detect_image.py fish.jpg --conf 0.50
-
-# Custom output suffix
-python detect_image.py fish.jpg --output-suffix _result
+python detect_image.py my_fish.jpg --world --classes fish --no-display
 ```
 
 Output per image:
 ```
 ──────────────────────────────────────────────────────────────────────
-  IMAGE : fish_photo.jpg
+  IMAGE : my_fish.jpg
   TOTAL : 3 fish detected  (inference: 18.4 ms)
 ──────────────────────────────────────────────────────────────────────
     #  Class               Conf  BBox (x1,y1,x2,y2)
@@ -256,11 +185,33 @@ Output per image:
 ──────────────────────────────────────────────────────────────────────
 ```
 
-### Training
+---
 
-See [Step 6](#6--train-the-model) above. The training script reads all
-hyperparameters from `config.yaml → training` section. You can override
-any value on the CLI without editing the file.
+## Advanced: Train Your Own Custom Model
+
+If YOLO-World's zero-shot detection isn't accurate enough for your specific aquarium setup, you can train a custom YOLOv8 model using a dataset.
+
+### 1. Get a Roboflow API Key
+1. Go to [https://roboflow.com](https://roboflow.com) and create a free account  
+2. Navigate to **Account Settings → API Keys**  
+3. Copy your Personal API Key
+
+### 2. Download the Dataset
+```bash
+python download_dataset.py --api-key YOUR_ROBOFLOW_API_KEY
+```
+
+### 3. Train the Model
+```bash
+python train.py
+```
+
+Training takes ~20–40 minutes on a GPU, or 4–8 hours on a CPU. 
+Once trained, run detection *without* the `--world` flag:
+```bash
+python detect_live.py
+python detect_image.py my_fish.jpg
+```
 
 ---
 
@@ -430,16 +381,15 @@ python detect_live.py --model yolov8n.pt   # Nano (fastest)
 
 **Symptom**: Many missed fish or high false positive rate.
 
-1. **Train a custom model** — the biggest improvement:
+1. **Adjust confidence threshold** — lower catches more fish, higher reduces false positives (YOLO-World often needs lower confidence like `0.15`):
    ```bash
-   python download_dataset.py --api-key YOUR_KEY
-   python train.py
+   python detect_live.py --world --classes fish --conf 0.15
+   python detect_live.py --world --classes fish --conf 0.40
    ```
 
-2. **Adjust confidence threshold** — lower catches more fish, higher reduces false positives:
+2. **Refine text classes (YOLO-World)** — try being more specific:
    ```bash
-   python detect_live.py --conf 0.25    # more sensitive
-   python detect_live.py --conf 0.55    # more selective
+   python detect_live.py --world --classes "goldfish,guppy,aquarium fish"
    ```
 
 3. **Aquarium-specific tips**:
@@ -448,8 +398,12 @@ python detect_live.py --model yolov8n.pt   # Nano (fastest)
    - If fish overlap constantly, try `--iou 0.35` (more aggressive NMS)
    - Clean the glass top of the aquarium — smudges create false positive blobs
 
-4. **Add more data** — if specific fish species are missed, annotate more
-   examples with Roboflow and re-train.
+4. **Train a custom model** — if zero-shot fails, use the Advanced training method:
+   ```bash
+   python download_dataset.py --api-key YOUR_KEY
+   python train.py
+   python detect_live.py  # Run without --world
+   ```
 
 ---
 
